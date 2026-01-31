@@ -13,25 +13,19 @@ describe('@inquirer/demo E2E tests', () => {
     it('returns the current prompt screen', async () => {
       const demo = confirmDemo();
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('Confirm?');
-      expect(screen.getScreen()).toContain('(Y/n)');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
       screen.keypress('enter');
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('default to no');
-      expect(screen.getScreen()).toContain('(y/N)');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
 
       screen.keypress('enter');
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('transformer');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with your custom transformer function? (Y/n)"`);
 
       screen.keypress('enter');
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('Confirm?');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
       screen.keypress('enter');
       await demo;
@@ -42,17 +36,17 @@ describe('@inquirer/demo E2E tests', () => {
     it('accumulates all output across prompts', async () => {
       const demo = confirmDemo();
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
-      expect(screen.getScreen()).toContain('Confirm?');
       screen.keypress('enter');
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('default to no');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
 
       // Full output contains both prompts
-      const fullOutput = screen.getFullOutput();
-      expect(fullOutput).toContain('Confirm?');
-      expect(fullOutput).toContain('default to no');
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "? Confirm? (Y/n)✔ Confirm? Yes
+        ? Confirm with default to no? (y/N)"
+      `);
 
       screen.keypress('enter');
       await screen.nextPrompt();
@@ -62,10 +56,12 @@ describe('@inquirer/demo E2E tests', () => {
       await demo;
 
       // Final output contains all prompts
-      const finalOutput = screen.getFullOutput();
-      expect(finalOutput).toContain('Confirm?');
-      expect(finalOutput).toContain('default to no');
-      expect(finalOutput).toContain('transformer');
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "? Confirm? (Y/n)✔ Confirm? Yes
+        ? Confirm with default to no? (y/N)✔ Confirm with default to no? No
+        ? Confirm with your custom transformer function? (Y/n)✔ Confirm with your custom transformer function? 👍
+        ? Confirm? (Y/n)✔ Confirm? Yes"
+      `);
     });
   });
 
@@ -73,75 +69,150 @@ describe('@inquirer/demo E2E tests', () => {
     it('types text into input prompts', async () => {
       const demo = inputDemo();
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('favorite food');
-      expect(screen.getScreen()).not.toContain('Pizza');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? What's your favorite food? (Croissant)"`);
 
       screen.type('Pizza');
-      expect(screen.getScreen()).toContain('Pizza');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? What's your favorite food? Pizza"`);
 
       screen.keypress('enter');
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('hex color');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Enter an hex color?"`);
 
       screen.type('fff');
-      expect(screen.getScreen()).toContain('fff');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Enter an hex color? fff"`);
+
       screen.keypress('enter');
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? (Slow validation) provide a number:"`);
 
-      expect(screen.getScreen()).toContain('Slow validation');
       screen.type('42');
-      screen.keypress('enter');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? (Slow validation) provide a number: 42"`);
 
+      screen.keypress('enter');
       await demo;
     }, 10000);
   });
 
   describe('screen.keypress()', () => {
-    it('sends simple key names', async () => {
+    it('navigates with arrow keys', async () => {
       const demo = selectDemo();
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select a package manager
+        ❯ npm
+          yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
 
-      expect(screen.getScreen()).toContain('package manager');
-      expect(screen.getScreen()).toContain('npm');
+        npm is the most popular package manager
+        ↑↓ navigate • ⏎ select"
+      `);
 
       screen.keypress('down');
-      expect(screen.getScreen()).toContain('yarn');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select a package manager
+          npm
+        ❯ yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
+
+        yarn is an awesome package manager
+        ↑↓ navigate • ⏎ select"
+      `);
 
       screen.keypress('enter');
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select your favorite letter
+         == Alphabet (choices cycle as you scroll through) ==
+        ❯ A
+          B
+          C
+          D
+          E
+          F
 
-      expect(screen.getScreen()).toContain('favorite letter');
+        ↑↓ navigate • ⏎ select"
+      `);
+
       screen.keypress('enter');
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select your favorite letter (example without loop)
+         == Alphabet (choices cycle as you scroll through) ==
+        ❯ A
+          B
+          C
+          D
+          E
+          F
 
-      expect(screen.getScreen()).toContain('without loop');
+        ↑↓ navigate • ⏎ select"
+      `);
+
       screen.keypress('enter');
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select a recipe
+        ❯ Spaghetti Carbonara
+            Eggs, Pecorino Romano, Pancetta
+            30 minutes
+          Margherita Pizza
+            Tomatoes, Mozzarella, Basil
+            45 minutes
+          Caesar Salad
 
-      expect(screen.getScreen()).toContain('recipe');
+        ↑↓ navigate • ⏎ select"
+      `);
+
       screen.keypress('enter');
-
       await demo;
     });
 
-    it('sends key objects with modifiers', async () => {
+    it('toggles with space key', async () => {
       const demo = checkboxDemo();
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select a package manager
+        ❯◯ npm
+         ◯ yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
 
-      expect(screen.getScreen()).toContain('package manager');
-      expect(screen.getScreen()).toContain('npm');
+        ↑↓ navigate • space select • a all • i invert • ⏎ submit"
+      `);
 
       screen.keypress({ name: 'space' });
-      expect(screen.getScreen()).toContain('npm');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select a package manager
+        ❯◉ npm
+         ◯ yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
+
+        ↑↓ navigate • space select • a all • i invert • ⏎ submit"
+      `);
 
       screen.keypress('enter');
       await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`
+        "? Select your favorite letters
+         == Alphabet (choices cycle as you scroll through) ==
+        ❯◉ A
+         ◯ B
+         ◉ C
+         ◯ D
+         ◯ E
+         ◯ F
 
-      expect(screen.getScreen()).toContain('favorite letters');
+        ↑↓ navigate • space select • a all • i invert • ⏎ submit"
+      `);
+
       screen.keypress('enter');
-
       await demo;
     });
   });
@@ -165,19 +236,15 @@ describe('@inquirer/demo E2E tests', () => {
       const wrappedPrompt = screen.register(customPrompt);
       const answerPromise = wrappedPrompt({ message: 'Press keys' });
       await screen.nextPrompt();
-
-      expect(screen.getScreen()).toContain('Custom:');
-      expect(screen.getScreen()).toContain('Press keys');
-      expect(screen.getScreen()).toContain('(0 keys pressed)');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"Custom: Press keys (0 keys pressed)"`);
 
       screen.keypress('a');
       screen.keypress('b');
       screen.keypress('c');
-      expect(screen.getScreen()).toContain('(3 keys pressed)');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"Custom: Press keys (3 keys pressed)"`);
 
       screen.keypress('enter');
       const answer = await answerPromise;
-
       expect(answer).toBe(3);
     });
   });
@@ -186,7 +253,7 @@ describe('@inquirer/demo E2E tests', () => {
     it('resets screen state between test runs', async () => {
       const demo1 = confirmDemo();
       await screen.nextPrompt();
-      expect(screen.getScreen()).toContain('Confirm?');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
       screen.keypress('enter');
       await screen.nextPrompt();
@@ -201,7 +268,7 @@ describe('@inquirer/demo E2E tests', () => {
 
       const demo2 = confirmDemo();
       await screen.nextPrompt();
-      expect(screen.getScreen()).toContain('Confirm?');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
       // After clear, full output only contains second run
       const matches = screen.getFullOutput().match(/Confirm\?/g) || [];
@@ -214,7 +281,6 @@ describe('@inquirer/demo E2E tests', () => {
       screen.keypress('enter');
       await screen.nextPrompt();
       screen.keypress('enter');
-
       await demo2;
     });
   });
