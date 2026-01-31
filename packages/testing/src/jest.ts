@@ -1,4 +1,4 @@
-import type { Context, Prompt } from '@inquirer/type';
+import type { Prompt } from '@inquirer/type';
 import { Screen } from './screen.js';
 
 // Global screen instance - exported for tests
@@ -14,18 +14,7 @@ beforeEach(() => {
 function wrapPrompt<Value, Config>(
   prompt: Prompt<Value, Config>,
 ): Prompt<Value, Config> {
-  return (config: Config, context?: Context): Promise<Value> => {
-    const output = screenInstance._onPromptStart();
-
-    const promise = prompt(config, {
-      ...context,
-      input: screenInstance.input,
-      output,
-    });
-
-    screenInstance._setActivePromise(promise);
-    return promise;
-  };
+  return screenInstance.register(prompt);
 }
 
 // Mock individual prompt packages

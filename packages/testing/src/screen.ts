@@ -26,23 +26,14 @@ export class Screen {
     return this.#input;
   }
 
-  /**
-   * Called by prompt wrapper when a new prompt starts.
-   * Creates a fresh output stream for the prompt.
-   * @internal
-   */
-  _onPromptStart(): BufferedStream {
+  #onPromptStart(): BufferedStream {
     const output = new BufferedStream();
     this.#outputs.push(output);
     this.#currentOutput = output;
     return output;
   }
 
-  /**
-   * Called by prompt wrapper to track the active prompt promise.
-   * @internal
-   */
-  _setActivePromise(promise: Promise<unknown>): void {
+  #setActivePromise(promise: Promise<unknown>): void {
     this.#activePromise = promise;
     this.#promiseConsumed = false;
   }
@@ -100,12 +91,12 @@ export class Screen {
   }
 
   /**
-   * Register a custom prompt for testing.
+   * Register a prompt for testing.
    * Returns a wrapped version that uses the shared screen I/O.
    */
   register<Value, Config>(prompt: Prompt<Value, Config>): Prompt<Value, Config> {
     return (config: Config, context?: Context): Promise<Value> => {
-      const output = this._onPromptStart();
+      const output = this.#onPromptStart();
 
       const promise = prompt(config, {
         ...context,
@@ -113,7 +104,7 @@ export class Screen {
         output,
       });
 
-      this._setActivePromise(promise);
+      this.#setActivePromise(promise);
       return promise;
     };
   }
