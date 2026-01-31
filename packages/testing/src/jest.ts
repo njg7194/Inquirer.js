@@ -23,26 +23,8 @@ function wrapPrompt<Value, Config>(
   };
 }
 
-// Mock @inquirer/prompts which re-exports all prompts
-// Note: @inquirer/editor is not supported as it opens an external editor
-jest.mock('@inquirer/prompts', () => {
-  const actual = jest.requireActual('@inquirer/prompts');
-  return {
-    ...actual,
-    input: wrapPrompt(actual.input),
-    select: wrapPrompt(actual.select),
-    confirm: wrapPrompt(actual.confirm),
-    checkbox: wrapPrompt(actual.checkbox),
-    password: wrapPrompt(actual.password),
-    expand: wrapPrompt(actual.expand),
-    rawlist: wrapPrompt(actual.rawlist),
-    number: wrapPrompt(actual.number),
-    search: wrapPrompt(actual.search),
-    // editor is intentionally not mocked - it opens an external editor
-  };
-});
-
-// Mock individual packages for apps that import directly
+// Mock individual prompt packages
+// Note: @inquirer/prompts just re-exports these, so mocking individual packages covers both import styles
 jest.mock('@inquirer/input', () => {
   const actual = jest.requireActual('@inquirer/input');
   return { ...actual, default: wrapPrompt(actual.default) };
