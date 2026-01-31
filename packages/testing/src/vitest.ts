@@ -2,12 +2,13 @@ import { vi, beforeEach } from 'vitest';
 import type { Context, Prompt } from '@inquirer/type';
 import { Screen } from './screen.js';
 
-// Global screen instance
-export const screen: Screen = new Screen();
+// Global screen instance - exported for tests
+const screenInstance: Screen = new Screen();
+export { screenInstance as screen };
 
 // Reset before each test
 beforeEach(() => {
-  screen.clear();
+  screenInstance.clear();
 });
 
 // Helper to wrap a prompt with shared screen I/O
@@ -17,8 +18,8 @@ function wrapPrompt<Value, Config>(
   return (config: Config, context?: Context): Promise<Value> => {
     return prompt(config, {
       ...context,
-      input: screen.input,
-      output: screen.output,
+      input: screenInstance.input,
+      output: screenInstance.output,
     });
   };
 }

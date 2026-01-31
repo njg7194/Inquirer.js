@@ -97,18 +97,21 @@
   "devDependencies": {
     "@inquirer/prompts": "workspace:*",
     "@repo/tsconfig": "workspace:*",
-    "@types/jest": "^29.0.0",
     "@types/mute-stream": "^0.0.4",
     "@types/node": "^25.0.2",
     "typescript": "^5.9.3",
     "vitest": "^3.0.0"
   },
   "peerDependencies": {
+    "@types/jest": ">=29.0.0",
     "@types/node": ">=18",
     "jest": ">=29.0.0",
     "vitest": ">=1.0.0"
   },
   "peerDependenciesMeta": {
+    "@types/jest": {
+      "optional": true
+    },
     "@types/node": {
       "optional": true
     },

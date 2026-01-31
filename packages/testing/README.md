@@ -78,6 +78,10 @@ describe('input prompt', () => {
   - `type(text: string)` - Type text into the prompt
 - `getFullOutput` (`() => string`) - Returns raw dump of everything written to output
 
+### Unit Testing Example
+
+You can refer to the [`@inquirer/input` test suite](https://github.com/SBoudrias/Inquirer.js/blob/main/packages/input/input.test.ts) for a comprehensive unit testing example using `render()`.
+
 ## E2E Testing with `screen`
 
 For testing full CLI applications that use Inquirer prompts internally, use the framework-specific entry points:
@@ -97,14 +101,14 @@ describe('my CLI', () => {
 
     // First prompt
     expect(screen.getScreen()).toContain('What is your name?');
-    screen.events.type('John');
-    screen.events.keypress('enter');
+    screen.type('John');
+    screen.keypress('enter');
 
     // Wait for next prompt
     await vi.waitFor(() => {
       expect(screen.getScreen()).toContain('Confirm?');
     });
-    screen.events.keypress('enter');
+    screen.keypress('enter');
 
     await result;
   });
@@ -123,14 +127,14 @@ describe('my CLI', () => {
 
     // First prompt
     expect(screen.getScreen()).toContain('What is your name?');
-    screen.events.type('John');
-    screen.events.keypress('enter');
+    screen.type('John');
+    screen.keypress('enter');
 
     // Wait for next prompt
     await waitFor(() => {
       expect(screen.getScreen()).toContain('Confirm?');
     });
-    screen.events.keypress('enter');
+    screen.keypress('enter');
 
     await result;
   });
@@ -143,8 +147,8 @@ The `screen` object provides:
 
 - `getScreen({ raw?: boolean })` - Get the current prompt screen content
 - `getFullOutput()` - Get all accumulated output
-- `events.type(text)` - Type text (writes to stream AND emits keypresses)
-- `events.keypress(key)` - Send a keypress event
+- `type(text)` - Type text (writes to stream AND emits keypresses)
+- `keypress(key)` - Send a keypress event
 - `clear()` - Reset screen state (called automatically before each test)
 - `register(prompt)` - Register a custom prompt for mocking (see below)
 
@@ -166,14 +170,12 @@ const answer = await wrappedPrompt({ message: 'Custom question' });
 ### Important Notes
 
 1. **Import order matters**: Import `@inquirer/testing/vitest` or `@inquirer/testing/jest` BEFORE importing modules that use Inquirer prompts
-2. **Editor prompt not supported**: The `@inquirer/editor` prompt opens an external editor and cannot be mocked
+2. **Editor prompt not supported**: The `@inquirer/editor` prompt opens an external editor and isn't currently supported in E2E testing.
 3. **Sequential prompts**: Multiple prompts are supported, but they must run sequentially (not concurrently)
 
-## Examples
+### E2E Testing Example
 
-You can refer to:
-- [`@inquirer/input` test suite](https://github.com/SBoudrias/Inquirer.js/blob/main/packages/input/input.test.ts) - Unit testing example
-- [`@inquirer/demo` test suite](https://github.com/SBoudrias/Inquirer.js/blob/main/packages/demo/demo.test.ts) - E2E testing example
+You can refer to the [`@inquirer/demo` test suite](https://github.com/SBoudrias/Inquirer.js/blob/main/packages/demo/demo.test.ts) for a comprehensive E2E testing example using `screen`.
 
 # License
 

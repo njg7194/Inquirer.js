@@ -37,21 +37,20 @@ export class Screen {
     return this.#output.getFullOutput();
   }
 
-  events = {
-    keypress: (key: string | KeypressEvent): void => {
-      if (typeof key === 'string') {
-        this.#input.emit('keypress', null, { name: key });
-      } else {
-        this.#input.emit('keypress', null, key);
-      }
-    },
-    type: (text: string): void => {
-      this.#input.write(text);
-      for (const char of text) {
-        this.#input.emit('keypress', null, { name: char });
-      }
-    },
-  };
+  keypress(key: string | KeypressEvent): void {
+    if (typeof key === 'string') {
+      this.#input.emit('keypress', null, { name: key });
+    } else {
+      this.#input.emit('keypress', null, key);
+    }
+  }
+
+  type(text: string): void {
+    this.#input.write(text);
+    for (const char of text) {
+      this.#input.emit('keypress', null, { name: char });
+    }
+  }
 
   clear(): void {
     // Recreate streams to ensure clean state after prompts close readline
