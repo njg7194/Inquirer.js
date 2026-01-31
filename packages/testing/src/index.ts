@@ -17,7 +17,7 @@ export async function render<Value, const Config>(
     type: (text: string) => void;
   };
   getScreen: ({ raw }?: { raw?: boolean }) => string;
-  getFullOutput: () => string;
+  getFullOutput: ({ raw }?: { raw?: boolean }) => string;
 }> {
   const input = new MuteStream();
   input.unmute();
@@ -63,8 +63,9 @@ export async function render<Value, const Config>(
       const lastScreen = output.getLastChunk({ raw: Boolean(raw) });
       return raw ? lastScreen : stripVTControlCharacters(lastScreen).trim();
     },
-    getFullOutput: (): string => {
-      return output.getFullOutput();
+    getFullOutput: ({ raw }: { raw?: boolean } = {}): string => {
+      const fullOutput = output.getFullOutput();
+      return raw ? fullOutput : stripVTControlCharacters(fullOutput);
     },
   };
 }

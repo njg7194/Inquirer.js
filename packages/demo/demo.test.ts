@@ -12,28 +12,26 @@ describe('@inquirer/demo E2E tests', () => {
   describe('screen.getScreen()', () => {
     it('returns the current prompt screen', async () => {
       const demo = confirmDemo();
-      await screen.nextPrompt();
 
       // First prompt shows "Confirm?"
-      expect(screen.getScreen()).toContain('Confirm?');
-      expect(screen.getScreen()).toContain('(Y/n)');
+      await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
       // Complete first prompt
       screen.keypress('enter');
-      await screen.nextPrompt();
 
       // Second prompt shows different message
-      expect(screen.getScreen()).toContain('default to no');
-      expect(screen.getScreen()).toContain('(y/N)');
+      await screen.nextPrompt();
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
 
       // Complete remaining prompts
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toContain('transformer');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with your custom transformer function? (Y/n)"`);
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toContain('Confirm?');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
       screen.keypress('enter');
       await demo;
@@ -62,35 +60,43 @@ describe('@inquirer/demo E2E tests', () => {
     });
   });
 
-  describe('screen.getFullOutput()', () => {
+  describe('screen.getFullOutput({ raw: true })', () => {
     it('accumulates all output across prompts', async () => {
       const demo = confirmDemo();
       await screen.nextPrompt();
 
       // First prompt
-      expect(screen.getScreen()).toContain('Confirm?');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
       screen.keypress('enter');
       await screen.nextPrompt();
 
       // Second prompt shows different message
-      expect(screen.getScreen()).toContain('default to no');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
 
       // Full output should contain both prompts
-      const fullOutput = screen.getFullOutput();
-      expect(fullOutput).toContain('Confirm?');
-      expect(fullOutput).toContain('default to no');
+      expect(screen.getFullOutput({ raw: true })).toMatchInlineSnapshot(`
+        "? Confirm? (Y/n)[18G[2K[G✔ Confirm? Yes[15G
+        [?25h? Confirm with default to no? (y/N)[37G"
+      `);
 
       // Complete remaining prompts
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toContain('transformer');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with your custom transformer function? (Y/n)"`);
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toContain('Confirm?');
+      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
       screen.keypress('enter');
       await demo;
+
+      expect(screen.getFullOutput({ raw: true })).toMatchInlineSnapshot(`
+        "? Confirm? (Y/n)[18G[2K[G✔ Confirm? Yes[15G
+        [?25h? Confirm with default to no? (y/N)[37G[2K[G✔ Confirm with default to no? No[33G
+        [?25h? Confirm with your custom transformer function? (Y/n)[56G[2K[G✔ Confirm with your custom transformer function? 👍[52G
+        [?25h? Confirm? (Y/n)[18G[2K[G✔ Confirm? Yes[15G[2K[G[?25h"
+      `);
     });
   });
 
@@ -258,7 +264,7 @@ describe('@inquirer/demo E2E tests', () => {
 
       // Full output should NOT contain multiple "Confirm?" entries from first run
       // (since we cleared)
-      const outputAfterClear = screen.getFullOutput();
+      const outputAfterClear = screen.getFullOutput({ raw: true });
       // Count occurrences - should only have one "Confirm?" from second run
       const matches = outputAfterClear.match(/Confirm\?/g) || [];
       expect(matches.length).toBe(1);

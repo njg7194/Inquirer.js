@@ -60,8 +60,9 @@ export class Screen {
     return raw ? lastScreen : stripVTControlCharacters(lastScreen).trim();
   }
 
-  getFullOutput(): string {
-    return this.#outputs.map((o) => o.getFullOutput()).join('');
+  getFullOutput({ raw }: { raw?: boolean } = {}): string {
+    const output = this.#outputs.map((o) => o.getFullOutput()).join('');
+    return raw ? output : stripVTControlCharacters(output);
   }
 
   keypress(key: string | KeypressEvent): void {

@@ -146,8 +146,8 @@ describe('my CLI', () => {
 The `screen` object provides:
 
 - `nextPrompt()` - Wait for the current prompt to be ready, or for it to complete and the next prompt to render. Call this after starting your CLI and after sending input that completes a prompt (e.g., pressing enter)
-- `getScreen({ raw?: boolean })` - Get the current prompt screen content
-- `getFullOutput()` - Get all accumulated output
+- `getScreen({ raw?: boolean })` - Get the current prompt screen content. By default strips ANSI codes
+- `getFullOutput({ raw?: boolean })` - Get all accumulated output. By default strips ANSI codes
 - `type(text)` - Type text (writes to stream AND emits keypresses)
 - `keypress(key)` - Send a keypress event
 - `clear()` - Reset screen state (called automatically before each test)
