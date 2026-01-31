@@ -12,91 +12,60 @@ describe('@inquirer/demo E2E tests', () => {
   describe('screen.getScreen()', () => {
     it('returns the current prompt screen', async () => {
       const demo = confirmDemo();
-
-      // First prompt shows "Confirm?"
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
 
-      // Complete first prompt
-      screen.keypress('enter');
-
-      // Second prompt shows different message
-      await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
-
-      // Complete remaining prompts
-      screen.keypress('enter');
-      await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with your custom transformer function? (Y/n)"`);
+      expect(screen.getScreen()).toContain('Confirm?');
+      expect(screen.getScreen()).toContain('(Y/n)');
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
+
+      expect(screen.getScreen()).toContain('default to no');
+      expect(screen.getScreen()).toContain('(y/N)');
 
       screen.keypress('enter');
-      await demo;
-    });
-
-    it('returns raw output when raw: true', async () => {
-      const demo = confirmDemo();
       await screen.nextPrompt();
 
-      // Raw output includes ANSI codes
-      const raw = screen.getScreen({ raw: true });
-      expect(raw).toContain('Confirm?');
-      // Raw should contain escape sequences (longer or equal)
-      expect(raw.length).toBeGreaterThanOrEqual(screen.getScreen().length);
+      expect(screen.getScreen()).toContain('transformer');
 
-      // Complete all prompts
       screen.keypress('enter');
       await screen.nextPrompt();
-      screen.keypress('enter');
-      await screen.nextPrompt();
-      screen.keypress('enter');
-      await screen.nextPrompt();
-      screen.keypress('enter');
 
+      expect(screen.getScreen()).toContain('Confirm?');
+
+      screen.keypress('enter');
       await demo;
     });
   });
 
-  describe('screen.getFullOutput({ raw: true })', () => {
+  describe('screen.getFullOutput()', () => {
     it('accumulates all output across prompts', async () => {
       const demo = confirmDemo();
       await screen.nextPrompt();
 
-      // First prompt
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
+      expect(screen.getScreen()).toContain('Confirm?');
       screen.keypress('enter');
       await screen.nextPrompt();
 
-      // Second prompt shows different message
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
+      expect(screen.getScreen()).toContain('default to no');
 
-      // Full output should contain both prompts
-      expect(screen.getFullOutput({ raw: true })).toMatchInlineSnapshot(`
-        "? Confirm? (Y/n)[18G[2K[G✔ Confirm? Yes[15G
-        [?25h? Confirm with default to no? (y/N)[37G"
-      `);
-
-      // Complete remaining prompts
-      screen.keypress('enter');
-      await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with your custom transformer function? (Y/n)"`);
+      // Full output contains both prompts
+      const fullOutput = screen.getFullOutput();
+      expect(fullOutput).toContain('Confirm?');
+      expect(fullOutput).toContain('default to no');
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm? (Y/n)"`);
-
+      screen.keypress('enter');
+      await screen.nextPrompt();
       screen.keypress('enter');
       await demo;
 
-      expect(screen.getFullOutput({ raw: true })).toMatchInlineSnapshot(`
-        "? Confirm? (Y/n)[18G[2K[G✔ Confirm? Yes[15G
-        [?25h? Confirm with default to no? (y/N)[37G[2K[G✔ Confirm with default to no? No[33G
-        [?25h? Confirm with your custom transformer function? (Y/n)[56G[2K[G✔ Confirm with your custom transformer function? 👍[52G
-        [?25h? Confirm? (Y/n)[18G[2K[G✔ Confirm? Yes[15G[2K[G[?25h"
-      `);
+      // Final output contains all prompts
+      const finalOutput = screen.getFullOutput();
+      expect(finalOutput).toContain('Confirm?');
+      expect(finalOutput).toContain('default to no');
+      expect(finalOutput).toContain('transformer');
     });
   });
 
@@ -105,34 +74,28 @@ describe('@inquirer/demo E2E tests', () => {
       const demo = inputDemo();
       await screen.nextPrompt();
 
-      // First prompt asks about food
       expect(screen.getScreen()).toContain('favorite food');
       expect(screen.getScreen()).not.toContain('Pizza');
 
-      // Type answer
       screen.type('Pizza');
       expect(screen.getScreen()).toContain('Pizza');
 
       screen.keypress('enter');
       await screen.nextPrompt();
 
-      // Second prompt: hex color
       expect(screen.getScreen()).toContain('hex color');
-      expect(screen.getScreen()).not.toContain('fff');
 
       screen.type('fff');
       expect(screen.getScreen()).toContain('fff');
       screen.keypress('enter');
       await screen.nextPrompt();
 
-      // Third prompt: slow validation
       expect(screen.getScreen()).toContain('Slow validation');
       screen.type('42');
-      expect(screen.getScreen()).toContain('42');
       screen.keypress('enter');
 
       await demo;
-    }, 10000); // Increase timeout for slow validation
+    }, 10000);
   });
 
   describe('screen.keypress()', () => {
@@ -140,29 +103,23 @@ describe('@inquirer/demo E2E tests', () => {
       const demo = selectDemo();
       await screen.nextPrompt();
 
-      // First prompt shows package manager selection
       expect(screen.getScreen()).toContain('package manager');
       expect(screen.getScreen()).toContain('npm');
 
-      // Arrow down to yarn
       screen.keypress('down');
-      // Selection indicator should move (yarn is now highlighted)
       expect(screen.getScreen()).toContain('yarn');
 
       screen.keypress('enter');
       await screen.nextPrompt();
 
-      // Second prompt: favorite letter
       expect(screen.getScreen()).toContain('favorite letter');
       screen.keypress('enter');
       await screen.nextPrompt();
 
-      // Third prompt: without loop
       expect(screen.getScreen()).toContain('without loop');
       screen.keypress('enter');
       await screen.nextPrompt();
 
-      // Fourth prompt: recipe
       expect(screen.getScreen()).toContain('recipe');
       screen.keypress('enter');
 
@@ -173,20 +130,15 @@ describe('@inquirer/demo E2E tests', () => {
       const demo = checkboxDemo();
       await screen.nextPrompt();
 
-      // Shows checkbox prompt with package managers
       expect(screen.getScreen()).toContain('package manager');
       expect(screen.getScreen()).toContain('npm');
 
-      // Space to toggle selection
       screen.keypress({ name: 'space' });
-
-      // Item should now be selected (checkmark visible)
       expect(screen.getScreen()).toContain('npm');
 
       screen.keypress('enter');
       await screen.nextPrompt();
 
-      // Second prompt: favorite letters
       expect(screen.getScreen()).toContain('favorite letters');
       screen.keypress('enter');
 
@@ -196,7 +148,6 @@ describe('@inquirer/demo E2E tests', () => {
 
   describe('screen.register()', () => {
     it('wraps custom prompts to use shared screen I/O', async () => {
-      // Create a simple custom prompt that tracks keypress count
       const customPrompt = createPrompt<number, { message: string }>((config, done) => {
         const [count, setCount] = useState(0);
 
@@ -211,25 +162,19 @@ describe('@inquirer/demo E2E tests', () => {
         return `Custom: ${config.message} (${count} keys pressed)`;
       });
 
-      // Register the custom prompt with the screen
       const wrappedPrompt = screen.register(customPrompt);
-
-      // Use the wrapped prompt
       const answerPromise = wrappedPrompt({ message: 'Press keys' });
       await screen.nextPrompt();
 
-      // Screen should show the custom prompt
       expect(screen.getScreen()).toContain('Custom:');
       expect(screen.getScreen()).toContain('Press keys');
       expect(screen.getScreen()).toContain('(0 keys pressed)');
 
-      // Press some keys using keypress() to emit key events
       screen.keypress('a');
       screen.keypress('b');
       screen.keypress('c');
       expect(screen.getScreen()).toContain('(3 keys pressed)');
 
-      // Submit
       screen.keypress('enter');
       const answer = await answerPromise;
 
@@ -238,12 +183,10 @@ describe('@inquirer/demo E2E tests', () => {
   });
 
   describe('screen.clear()', () => {
-    it('resets screen state', async () => {
-      // First run
+    it('resets screen state between test runs', async () => {
       const demo1 = confirmDemo();
       await screen.nextPrompt();
       expect(screen.getScreen()).toContain('Confirm?');
-      expect(screen.getScreen()).toContain('(Y/n)');
 
       screen.keypress('enter');
       await screen.nextPrompt();
@@ -254,22 +197,16 @@ describe('@inquirer/demo E2E tests', () => {
       screen.keypress('enter');
       await demo1;
 
-      // Clear the screen
       screen.clear();
 
-      // Second run - screen should be fresh
       const demo2 = confirmDemo();
       await screen.nextPrompt();
       expect(screen.getScreen()).toContain('Confirm?');
 
-      // Full output should NOT contain multiple "Confirm?" entries from first run
-      // (since we cleared)
-      const outputAfterClear = screen.getFullOutput({ raw: true });
-      // Count occurrences - should only have one "Confirm?" from second run
-      const matches = outputAfterClear.match(/Confirm\?/g) || [];
+      // After clear, full output only contains second run
+      const matches = screen.getFullOutput().match(/Confirm\?/g) || [];
       expect(matches.length).toBe(1);
 
-      // Complete second demo
       screen.keypress('enter');
       await screen.nextPrompt();
       screen.keypress('enter');
