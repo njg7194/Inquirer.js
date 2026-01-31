@@ -95,8 +95,8 @@
     "mute-stream": "^3.0.0"
   },
   "devDependencies": {
-    "@inquirer/prompts": "workspace:*",
     "@repo/tsconfig": "workspace:*",
+    "@types/jest": "^29.5.0",
     "@types/mute-stream": "^0.0.4",
     "@types/node": "^25.0.2",
     "typescript": "^5.9.3",

@@ -12,9 +12,7 @@ beforeEach(() => {
 });
 
 // Helper to wrap a prompt with shared screen I/O
-function wrapPrompt<Value, Config>(
-  prompt: Prompt<Value, Config>,
-): Prompt<Value, Config> {
+function wrapPrompt<Value, Config>(prompt: Prompt<Value, Config>): Prompt<Value, Config> {
   return screenInstance.register(prompt);
 }
 

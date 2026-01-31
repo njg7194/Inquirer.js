@@ -17,11 +17,15 @@ describe('@inquirer/demo E2E tests', () => {
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"? Confirm with default to no? (y/N)"`,
+      );
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with your custom transformer function? (Y/n)"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"? Confirm with your custom transformer function? (Y/n)"`,
+      );
 
       screen.keypress('enter');
       await screen.nextPrompt();
@@ -47,7 +51,9 @@ describe('@inquirer/demo E2E tests', () => {
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? Confirm with default to no? (y/N)"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"? Confirm with default to no? (y/N)"`,
+      );
 
       // Full output contains both prompts
       expect(screen.getFullOutput()).toMatchInlineSnapshot(`
@@ -76,10 +82,14 @@ describe('@inquirer/demo E2E tests', () => {
     it('types text into input prompts', async () => {
       const demo = inputDemo();
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? What's your favorite food? (Croissant)"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"? What's your favorite food? (Croissant)"`,
+      );
 
       screen.type('Pizza');
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? What's your favorite food? Pizza"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"? What's your favorite food? Pizza"`,
+      );
 
       screen.keypress('enter');
       await screen.nextPrompt();
@@ -90,10 +100,14 @@ describe('@inquirer/demo E2E tests', () => {
 
       screen.keypress('enter');
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? (Slow validation) provide a number:"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"? (Slow validation) provide a number:"`,
+      );
 
       screen.type('42');
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"? (Slow validation) provide a number: 42"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"? (Slow validation) provide a number: 42"`,
+      );
 
       screen.keypress('enter');
       await demo;
@@ -330,12 +344,16 @@ describe('@inquirer/demo E2E tests', () => {
       const wrappedPrompt = screen.register(customPrompt);
       const answerPromise = wrappedPrompt({ message: 'Press keys' });
       await screen.nextPrompt();
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"Custom: Press keys (0 keys pressed)"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"Custom: Press keys (0 keys pressed)"`,
+      );
 
       screen.keypress('a');
       screen.keypress('b');
       screen.keypress('c');
-      expect(screen.getScreen()).toMatchInlineSnapshot(`"Custom: Press keys (3 keys pressed)"`);
+      expect(screen.getScreen()).toMatchInlineSnapshot(
+        `"Custom: Press keys (3 keys pressed)"`,
+      );
 
       screen.keypress('enter');
       const answer = await answerPromise;
