@@ -29,6 +29,13 @@ describe('@inquirer/demo E2E tests', () => {
 
       screen.keypress('enter');
       await demo;
+
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "? Confirm? (Y/n)✔ Confirm? Yes
+        ? Confirm with default to no? (y/N)✔ Confirm with default to no? No
+        ? Confirm with your custom transformer function? (Y/n)✔ Confirm with your custom transformer function? 👍
+        ? Confirm? (Y/n)✔ Confirm? Yes"
+      `);
     });
   });
 
@@ -90,6 +97,13 @@ describe('@inquirer/demo E2E tests', () => {
 
       screen.keypress('enter');
       await demo;
+
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "? What's your favorite food? (Croissant)? What's your favorite food? P? What's your favorite food? Pi? What's your favorite food? Piz? What's your favorite food? Pizz? What's your favorite food? Pizza? What's your favorite food? Pizza✔ What's your favorite food? Pizza
+        ? Enter an hex color?? Enter an hex color? f? Enter an hex color? ff? Enter an hex color? fff? Enter an hex color? fff✔ Enter an hex color? fff
+        ? (Slow validation) provide a number:? (Slow validation) provide a number: 4? (Slow validation) provide a number: 42? (Slow validation) provide a number: 42⠋ (Slow validation) provide a number: 42⠙ (Slow validation) provide a number: 42⠹ (Slow validation) provide a number: 42⠸ (Slow validation) provide a number: 42⠼ (Slow validation) provide a number: 42⠴ (Slow validation) provide a number: 42⠦ (Slow validation) provide a number: 42⠧ (Slow validation) provide a number: 42⠇ (Slow validation) provide a number: 42⠏ (Slow validation) provide a number: 42⠋ (Slow validation) provide a number: 42⠙ (Slow validation) provide a number: 42⠹ (Slow validation) provide a number: 42⠸ (Slow validation) provide a number: 42⠼ (Slow validation) provide a number: 42⠴ (Slow validation) provide a number: 42⠦ (Slow validation) provide a number: 42⠧ (Slow validation) provide a number: 42⠇ (Slow validation) provide a number: 42⠏ (Slow validation) provide a number: 42⠋ (Slow validation) provide a number: 42⠙ (Slow validation) provide a number: 42⠹ (Slow validation) provide a number: 42⠸ (Slow validation) provide a number: 42⠼ (Slow validation) provide a number: 42⠴ (Slow validation) provide a number: 42⠦ (Slow validation) provide a number: 42⠧ (Slow validation) provide a number: 42⠇ (Slow validation) provide a number: 42⠏ (Slow validation) provide a number: 42⠋ (Slow validation) provide a number: 42⠙ (Slow validation) provide a number: 42⠹ (Slow validation) provide a number: 42⠹ (Slow validation) provide a number: 42✔ (Slow validation) provide a number: 42
+        "
+      `);
     }, 10000);
   });
 
@@ -169,6 +183,57 @@ describe('@inquirer/demo E2E tests', () => {
 
       screen.keypress('enter');
       await demo;
+
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "? Select a package manager
+        ❯ npm
+          yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
+
+        npm is the most popular package manager
+        ↑↓ navigate • ⏎ select? Select a package manager
+          npm
+        ❯ yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
+
+        yarn is an awesome package manager
+        ↑↓ navigate • ⏎ select✔ Select a package manager yarn
+        ? Select your favorite letter
+         == Alphabet (choices cycle as you scroll through) ==
+        ❯ A
+          B
+          C
+          D
+          E
+          F
+
+        ↑↓ navigate • ⏎ select✔ Select your favorite letter A
+        ? Select your favorite letter (example without loop)
+         == Alphabet (choices cycle as you scroll through) ==
+        ❯ A
+          B
+          C
+          D
+          E
+          F
+
+        ↑↓ navigate • ⏎ select✔ Select your favorite letter (example without loop) A
+        ? Select a recipe
+        ❯ Spaghetti Carbonara
+            Eggs, Pecorino Romano, Pancetta
+            30 minutes
+          Margherita Pizza
+            Tomatoes, Mozzarella, Basil
+            45 minutes
+          Caesar Salad
+
+        ↑↓ navigate • ⏎ select✔ Select a recipe Spaghetti Carbonara
+        "
+      `);
     });
 
     it('toggles with space key', async () => {
@@ -214,6 +279,35 @@ describe('@inquirer/demo E2E tests', () => {
 
       screen.keypress('enter');
       await demo;
+
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "? Select a package manager
+        ❯◯ npm
+         ◯ yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
+
+        ↑↓ navigate • space select • a all • i invert • ⏎ submit? Select a package manager
+        ❯◉ npm
+         ◯ yarn
+         ──────────────
+        - jspm (disabled)
+        - pnpm (pnpm is not available)
+
+        ↑↓ navigate • space select • a all • i invert • ⏎ submit✔ Select a package manager npm
+        ? Select your favorite letters
+         == Alphabet (choices cycle as you scroll through) ==
+        ❯◉ A
+         ◯ B
+         ◉ C
+         ◯ D
+         ◯ E
+         ◯ F
+
+        ↑↓ navigate • space select • a all • i invert • ⏎ submit✔ Select your favorite letters A, C
+        "
+      `);
     });
   });
 
@@ -246,6 +340,11 @@ describe('@inquirer/demo E2E tests', () => {
       screen.keypress('enter');
       const answer = await answerPromise;
       expect(answer).toBe(3);
+
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "Custom: Press keys (0 keys pressed)Custom: Press keys (1 keys pressed)Custom: Press keys (2 keys pressed)Custom: Press keys (3 keys pressed)
+        "
+      `);
     });
   });
 
@@ -282,6 +381,13 @@ describe('@inquirer/demo E2E tests', () => {
       await screen.nextPrompt();
       screen.keypress('enter');
       await demo2;
+
+      expect(screen.getFullOutput()).toMatchInlineSnapshot(`
+        "? Confirm? (Y/n)✔ Confirm? Yes
+        ? Confirm with default to no? (y/N)✔ Confirm with default to no? No
+        ? Confirm with your custom transformer function? (Y/n)✔ Confirm with your custom transformer function? 👍
+        ? Confirm? (Y/n)✔ Confirm? Yes"
+      `);
     });
   });
 });
