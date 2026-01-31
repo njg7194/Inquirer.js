@@ -84,9 +84,11 @@
     "@inquirer/prompts": "^8.2.0"
   },
   "devDependencies": {
+    "@inquirer/testing": "workspace:*",
     "@repo/tsconfig": "workspace:*",
     "@types/node": "^25.0.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^3.0.0"
   },
   "peerDependencies": {
     "@types/node": ">=18"

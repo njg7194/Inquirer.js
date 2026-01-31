@@ -1,40 +1,7 @@
-import { Stream } from 'node:stream';
 import { stripVTControlCharacters } from 'node:util';
 import MuteStream from 'mute-stream';
 import type { Prompt, Context } from '@inquirer/type';
-
-class BufferedStream extends Stream.Writable {
-  #_fullOutput: string = '';
-  #_chunks: Array<string> = [];
-  #_rawChunks: Array<string> = [];
-
-  override _write(chunk: Buffer, _encoding: string, callback: () => void) {
-    const str = chunk.toString();
-
-    this.#_fullOutput += str;
-
-    // Keep track of every chunk send through.
-    this.#_rawChunks.push(str);
-
-    // Stripping the ANSI codes here because Inquirer will push commands ANSI (like cursor move.)
-    // This is probably fine since we don't care about those for testing; but this could become
-    // an issue if we ever want to test for those.
-    if (stripVTControlCharacters(str).trim().length > 0) {
-      this.#_chunks.push(str);
-    }
-    callback();
-  }
-
-  getLastChunk({ raw }: { raw?: boolean }): string {
-    const chunks = raw ? this.#_rawChunks : this.#_chunks;
-    const lastChunk = chunks.at(-1);
-    return lastChunk ?? '';
-  }
-
-  getFullOutput(): string {
-    return this.#_fullOutput;
-  }
-}
+import { BufferedStream } from './buffered-stream.js';
 
 export async function render<Value, const Config>(
   prompt: Prompt<Value, Config>,
