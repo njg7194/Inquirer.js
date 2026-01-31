@@ -89,7 +89,7 @@ For testing full CLI applications that use Inquirer prompts internally, use the 
 ### Vitest
 
 ```ts
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { screen } from '@inquirer/testing/vitest';
 
 // Import your CLI AFTER @inquirer/testing/vitest
@@ -98,6 +98,7 @@ import { runMyCli } from './my-cli.js';
 describe('my CLI', () => {
   it('asks for name and confirms', async () => {
     const result = runMyCli();
+    await screen.nextPrompt();
 
     // First prompt
     expect(screen.getScreen()).toContain('What is your name?');
@@ -105,9 +106,8 @@ describe('my CLI', () => {
     screen.keypress('enter');
 
     // Wait for next prompt
-    await vi.waitFor(() => {
-      expect(screen.getScreen()).toContain('Confirm?');
-    });
+    await screen.nextPrompt();
+    expect(screen.getScreen()).toContain('Confirm?');
     screen.keypress('enter');
 
     await result;
@@ -124,6 +124,7 @@ import { runMyCli } from './my-cli.js';
 describe('my CLI', () => {
   it('asks for name and confirms', async () => {
     const result = runMyCli();
+    await screen.nextPrompt();
 
     // First prompt
     expect(screen.getScreen()).toContain('What is your name?');
@@ -131,9 +132,8 @@ describe('my CLI', () => {
     screen.keypress('enter');
 
     // Wait for next prompt
-    await waitFor(() => {
-      expect(screen.getScreen()).toContain('Confirm?');
-    });
+    await screen.nextPrompt();
+    expect(screen.getScreen()).toContain('Confirm?');
     screen.keypress('enter');
 
     await result;
@@ -145,6 +145,7 @@ describe('my CLI', () => {
 
 The `screen` object provides:
 
+- `nextPrompt()` - Wait for the current prompt to be ready, or for it to complete and the next prompt to render. Call this after starting your CLI and after sending input that completes a prompt (e.g., pressing enter)
 - `getScreen({ raw?: boolean })` - Get the current prompt screen content
 - `getFullOutput()` - Get all accumulated output
 - `type(text)` - Type text (writes to stream AND emits keypresses)

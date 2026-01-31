@@ -38,11 +38,4 @@ export class BufferedStream extends Stream.Writable {
     this.#chunks = [];
     this.#rawChunks = [];
   }
-
-  // Override end() to prevent the stream from being closed
-  // This allows multiple sequential prompts to write to the same stream
-  override end(): this {
-    // Do nothing - we don't want the stream to close
-    return this;
-  }
 }

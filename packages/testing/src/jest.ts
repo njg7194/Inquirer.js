@@ -15,11 +15,16 @@ function wrapPrompt<Value, Config>(
   prompt: Prompt<Value, Config>,
 ): Prompt<Value, Config> {
   return (config: Config, context?: Context): Promise<Value> => {
-    return prompt(config, {
+    const output = screenInstance._onPromptStart();
+
+    const promise = prompt(config, {
       ...context,
       input: screenInstance.input,
-      output: screenInstance.output,
+      output,
     });
+
+    screenInstance._setActivePromise(promise);
+    return promise;
   };
 }
 

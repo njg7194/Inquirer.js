@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { screen } from '@inquirer/testing/vitest';
 import { createPrompt, useState, useKeypress, isEnterKey } from '@inquirer/core';
 
@@ -8,14 +8,11 @@ import inputDemo from './src/demos/input.ts';
 import selectDemo from './src/demos/select.ts';
 import checkboxDemo from './src/demos/checkbox.ts';
 
-// Helper to wait for prompt to render
-const waitForRender = () => new Promise((resolve) => setTimeout(resolve, 100));
-
 describe('@inquirer/demo E2E tests', () => {
   describe('screen.getScreen()', () => {
     it('returns the current prompt screen', async () => {
       const demo = confirmDemo();
-      await waitForRender();
+      await screen.nextPrompt();
 
       // First prompt shows "Confirm?"
       expect(screen.getScreen()).toContain('Confirm?');
@@ -23,30 +20,28 @@ describe('@inquirer/demo E2E tests', () => {
 
       // Complete first prompt
       screen.keypress('enter');
-      await vi.waitFor(() => {
-        expect(screen.getScreen()).toContain('default to no');
-      });
+      await screen.nextPrompt();
 
       // Second prompt shows different message
+      expect(screen.getScreen()).toContain('default to no');
       expect(screen.getScreen()).toContain('(y/N)');
 
       // Complete remaining prompts
       screen.keypress('enter');
-      await vi.waitFor(() => {
-        expect(screen.getScreen()).toContain('transformer');
-      });
-      screen.keypress('enter');
-      await vi.waitFor(() => {
-        expect(screen.getScreen()).toContain('Confirm?');
-      });
-      screen.keypress('enter');
+      await screen.nextPrompt();
+      expect(screen.getScreen()).toContain('transformer');
 
+      screen.keypress('enter');
+      await screen.nextPrompt();
+      expect(screen.getScreen()).toContain('Confirm?');
+
+      screen.keypress('enter');
       await demo;
     });
 
     it('returns raw output when raw: true', async () => {
       const demo = confirmDemo();
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Raw output includes ANSI codes
       const raw = screen.getScreen({ raw: true });
@@ -56,11 +51,11 @@ describe('@inquirer/demo E2E tests', () => {
 
       // Complete all prompts
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
 
       await demo;
@@ -70,19 +65,15 @@ describe('@inquirer/demo E2E tests', () => {
   describe('screen.getFullOutput()', () => {
     it('accumulates all output across prompts', async () => {
       const demo = confirmDemo();
-      await waitForRender();
+      await screen.nextPrompt();
 
       // First prompt
       expect(screen.getScreen()).toContain('Confirm?');
       screen.keypress('enter');
+      await screen.nextPrompt();
 
-      // Wait for second prompt to render
-      await vi.waitFor(
-        () => {
-          expect(screen.getScreen()).toContain('default to no');
-        },
-        { timeout: 1000 },
-      );
+      // Second prompt shows different message
+      expect(screen.getScreen()).toContain('default to no');
 
       // Full output should contain both prompts
       const fullOutput = screen.getFullOutput();
@@ -91,21 +82,14 @@ describe('@inquirer/demo E2E tests', () => {
 
       // Complete remaining prompts
       screen.keypress('enter');
-      await vi.waitFor(
-        () => {
-          expect(screen.getScreen()).toContain('transformer');
-        },
-        { timeout: 1000 },
-      );
-      screen.keypress('enter');
-      await vi.waitFor(
-        () => {
-          expect(screen.getScreen()).toContain('Confirm?');
-        },
-        { timeout: 1000 },
-      );
-      screen.keypress('enter');
+      await screen.nextPrompt();
+      expect(screen.getScreen()).toContain('transformer');
 
+      screen.keypress('enter');
+      await screen.nextPrompt();
+      expect(screen.getScreen()).toContain('Confirm?');
+
+      screen.keypress('enter');
       await demo;
     });
   });
@@ -113,7 +97,7 @@ describe('@inquirer/demo E2E tests', () => {
   describe('screen.type()', () => {
     it('types text into input prompts', async () => {
       const demo = inputDemo();
-      await waitForRender();
+      await screen.nextPrompt();
 
       // First prompt asks about food
       expect(screen.getScreen()).toContain('favorite food');
@@ -124,7 +108,7 @@ describe('@inquirer/demo E2E tests', () => {
       expect(screen.getScreen()).toContain('Pizza');
 
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Second prompt: hex color
       expect(screen.getScreen()).toContain('hex color');
@@ -133,7 +117,7 @@ describe('@inquirer/demo E2E tests', () => {
       screen.type('fff');
       expect(screen.getScreen()).toContain('fff');
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Third prompt: slow validation
       expect(screen.getScreen()).toContain('Slow validation');
@@ -148,7 +132,7 @@ describe('@inquirer/demo E2E tests', () => {
   describe('screen.keypress()', () => {
     it('sends simple key names', async () => {
       const demo = selectDemo();
-      await waitForRender();
+      await screen.nextPrompt();
 
       // First prompt shows package manager selection
       expect(screen.getScreen()).toContain('package manager');
@@ -160,17 +144,17 @@ describe('@inquirer/demo E2E tests', () => {
       expect(screen.getScreen()).toContain('yarn');
 
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Second prompt: favorite letter
       expect(screen.getScreen()).toContain('favorite letter');
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Third prompt: without loop
       expect(screen.getScreen()).toContain('without loop');
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Fourth prompt: recipe
       expect(screen.getScreen()).toContain('recipe');
@@ -181,7 +165,7 @@ describe('@inquirer/demo E2E tests', () => {
 
     it('sends key objects with modifiers', async () => {
       const demo = checkboxDemo();
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Shows checkbox prompt with package managers
       expect(screen.getScreen()).toContain('package manager');
@@ -194,7 +178,7 @@ describe('@inquirer/demo E2E tests', () => {
       expect(screen.getScreen()).toContain('npm');
 
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Second prompt: favorite letters
       expect(screen.getScreen()).toContain('favorite letters');
@@ -226,7 +210,7 @@ describe('@inquirer/demo E2E tests', () => {
 
       // Use the wrapped prompt
       const answerPromise = wrappedPrompt({ message: 'Press keys' });
-      await waitForRender();
+      await screen.nextPrompt();
 
       // Screen should show the custom prompt
       expect(screen.getScreen()).toContain('Custom:');
@@ -251,16 +235,16 @@ describe('@inquirer/demo E2E tests', () => {
     it('resets screen state', async () => {
       // First run
       const demo1 = confirmDemo();
-      await waitForRender();
+      await screen.nextPrompt();
       expect(screen.getScreen()).toContain('Confirm?');
       expect(screen.getScreen()).toContain('(Y/n)');
 
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
       await demo1;
 
@@ -269,7 +253,7 @@ describe('@inquirer/demo E2E tests', () => {
 
       // Second run - screen should be fresh
       const demo2 = confirmDemo();
-      await waitForRender();
+      await screen.nextPrompt();
       expect(screen.getScreen()).toContain('Confirm?');
 
       // Full output should NOT contain multiple "Confirm?" entries from first run
@@ -281,11 +265,11 @@ describe('@inquirer/demo E2E tests', () => {
 
       // Complete second demo
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
-      await waitForRender();
+      await screen.nextPrompt();
       screen.keypress('enter');
 
       await demo2;
